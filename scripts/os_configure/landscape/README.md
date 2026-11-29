@@ -20,6 +20,7 @@ Rules for `demo` PCs:
 - Users are in the groups `realtime` (rtprio 99, unlimited memlock), `docker` and `sudo`.
 - No standby: sleep targets masked, Plasma does not suspend on idle.
 - Night Light on for every user (times from the location).
+- Automatic login of the first user in `RTW_TARGET_USERS`.
 - Shared user: no HTTPS-to-SSH rewrite in Git (`gitconfig-ssh` is not included).
 
 ## Phases
@@ -29,7 +30,7 @@ Rules for `demo` PCs:
 | `00-stage-bundle.bash` | Copies the attached bundle to `/opt/rtw-provisioning/current` and selects `devices/<hostname>.conf` | Attachment `rtw-provisioning.tar.gz` |
 | `10-repositories.bash` | Universe, multiverse, git PPA, Docker and ROS repositories | Phase 00 |
 | `15-install-profile-packages.bash` | Installs the packages of the package profiles | Phase 10 |
-| `20-system.bash` | Flatpak, VS Code snap, `rosdep init`, network connection `b-controlled box`, RTW in `/opt/ros_team_workspace` with `rtw` CLI, realtime limits (demo), b»robotized design, admin account | Phase 15 |
+| `20-system.bash` | Flatpak, VS Code snap, `rosdep init`, network connections `Internet` and `b-controlled box`, RTW in `/opt/ros_team_workspace` with `rtw` CLI, realtime limits (demo), b»robotized design, admin account | Phase 15 |
 | `30-user-settings.bash` | Per user: shell, `~/.ros_team_ws_rc`, Git defaults, VS Code extensions, colcon mixins, rosdep | Phase 20 |
 | `40-user-groups.bash` | Group memberships from `device.conf` | Phase 20 |
 
@@ -64,14 +65,20 @@ Run one phase at a time and check its activity before the next.
    ./make-attachment.bash <devices folder> rtw-provisioning.tar.gz
    ```
 
-## Network connection "b-controlled box"
+## Network connections
+
+Phase 20 creates the NetworkManager connection `Internet`: DHCP on any
+Ethernet card. It replaces the automatic "Wired connection N".
 
 With `RTW_CTRLD_BOX_HOST` in the device configuration, phase 20 creates the
 NetworkManager connection `b-controlled box`: static addresses with this host
 number in `10.28.28.0/24`, `192.168.28.0/24`, `192.168.1.0/24` and
-`10.50.50.0/24`, no default route. With `RTW_CTRLD_BOX_MAC`, the connection is
-pinned to that network card and connects automatically; without it, the user
-selects it by hand. Wi-Fi passwords are not part of the bundle.
+`10.50.50.0/24`, no default route. The connection is pinned to the network
+card `RTW_CTRLD_BOX_MAC` and connects automatically; without it, phase 20
+skips the connection. `RTW_CTRLD_BOX_EXTRA_ADDRESSES` adds more addresses.
+It has a higher priority than `Internet`, so the internal card never gets
+DHCP. Use a second network card for the internet. Wi-Fi passwords are not
+part of the bundle.
 
 ## Desktop
 
