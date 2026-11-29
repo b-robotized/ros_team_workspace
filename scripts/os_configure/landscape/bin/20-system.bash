@@ -41,19 +41,23 @@ fi
 log 'rosdep'
 if [[ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]]; then rosdep init; fi
 
-if [[ -n "$RTW_CTRLD_BOX_HOST" ]]; then
+log 'Network Internet'
+nmcli -t -f NAME connection show | grep -qxF Internet \
+  || nmcli connection add type ethernet con-name Internet
+nmcli connection modify Internet connection.interface-name '' 802-3-ethernet.mac-address '' \
+  connection.autoconnect yes connection.autoconnect-priority 0 ipv4.method auto ipv6.method auto
+
+if [[ -n "$RTW_CTRLD_BOX_HOST" && -z "$RTW_CTRLD_BOX_MAC" ]]; then
+  log 'Network b-controlled box skipped: set RTW_CTRLD_BOX_MAC'
+elif [[ -n "$RTW_CTRLD_BOX_HOST" ]]; then
   log 'Network b-controlled box'
   connection='b-controlled box'
   h=$RTW_CTRLD_BOX_HOST
   nmcli -t -f NAME connection show | grep -qxF "$connection" \
-    || nmcli connection add type ethernet con-name "$connection" ifname '*'
-  nmcli connection modify "$connection" ipv4.method manual ipv4.never-default yes ipv6.method ignore \
-    ipv4.addresses "10.28.28.$h/24,192.168.28.$h/24,192.168.1.$h/24,10.50.50.$h/24"
-  if [[ -n "$RTW_CTRLD_BOX_MAC" ]]; then
-    nmcli connection modify "$connection" connection.interface-name '' 802-3-ethernet.mac-address "$RTW_CTRLD_BOX_MAC" connection.autoconnect yes
-  else
-    nmcli connection modify "$connection" connection.autoconnect no
-  fi
+    || nmcli connection add type ethernet con-name "$connection" 802-3-ethernet.mac-address "$RTW_CTRLD_BOX_MAC"
+  nmcli connection modify "$connection" connection.interface-name '' 802-3-ethernet.mac-address "$RTW_CTRLD_BOX_MAC" \
+    connection.autoconnect yes connection.autoconnect-priority 10 ipv4.method manual ipv4.never-default yes ipv6.method ignore \
+    ipv4.addresses "10.28.28.$h/24,192.168.28.$h/24,192.168.1.$h/24,10.50.50.$h/24${RTW_CTRLD_BOX_EXTRA_ADDRESSES:+,$RTW_CTRLD_BOX_EXTRA_ADDRESSES}"
 fi
 
 log "RTW $RTW_GIT_REF in $RTW_INSTALL_DIR"
@@ -79,8 +83,12 @@ if [[ "$RTW_ROLE" == demo ]]; then
   log 'Night Light for all users'
   install -d /etc/rtw
   echo 'NIGHT_LIGHT=1' > /etc/rtw/desktop-defaults.conf
+  if [[ ${#RTW_TARGET_USERS[@]} -gt 0 ]]; then
+    log "Automatic login for ${RTW_TARGET_USERS[0]}"
+    printf '[Autologin]\nUser=%s\nSession=plasma\n' "${RTW_TARGET_USERS[0]}" > /etc/sddm.conf.d/zz-rtw-autologin.conf
+  fi
 else
-  rm -f /etc/rtw/desktop-defaults.conf
+  rm -f /etc/rtw/desktop-defaults.conf /etc/sddm.conf.d/zz-rtw-autologin.conf
 fi
 
 if [[ "$RTW_INSTALL_BRANDING" == 1 ]]; then
