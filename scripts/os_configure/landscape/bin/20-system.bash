@@ -45,7 +45,7 @@ log 'Network Internet'
 nmcli -t -f NAME connection show | grep -qxF Internet \
   || nmcli connection add type ethernet con-name Internet
 nmcli connection modify Internet connection.interface-name '' 802-3-ethernet.mac-address '' \
-  connection.autoconnect yes connection.autoconnect-priority 0 ipv4.method auto ipv6.method auto
+  connection.autoconnect yes connection.autoconnect-priority 0 ipv4.method auto ipv4.never-default no ipv6.method auto
 
 if [[ -n "$RTW_CTRLD_BOX_HOST" && -z "$RTW_CTRLD_BOX_MAC" ]]; then
   log 'Network b-controlled box skipped: set RTW_CTRLD_BOX_MAC'
