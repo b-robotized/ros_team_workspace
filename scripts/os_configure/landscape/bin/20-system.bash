@@ -58,6 +58,8 @@ elif [[ -n "$RTW_CTRLD_BOX_HOST" ]]; then
   nmcli connection modify "$connection" connection.interface-name '' 802-3-ethernet.mac-address "$RTW_CTRLD_BOX_MAC" \
     connection.autoconnect yes connection.autoconnect-priority 10 ipv4.method manual ipv4.never-default yes ipv6.method ignore \
     ipv4.addresses "10.28.28.$h/24,192.168.28.$h/24,192.168.1.$h/24,10.50.50.$h/24${RTW_CTRLD_BOX_EXTRA_ADDRESSES:+,$RTW_CTRLD_BOX_EXTRA_ADDRESSES}"
+  device=$(nmcli -g GENERAL.DEVICES connection show "$connection")
+  if [[ -n "$device" ]]; then nmcli device reapply "$device"; fi
 fi
 
 log "RTW $RTW_GIT_REF in $RTW_INSTALL_DIR"
