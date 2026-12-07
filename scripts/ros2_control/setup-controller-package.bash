@@ -152,9 +152,6 @@ echo -e "${TERMINAL_COLOR_USER_NOTICE}Template files copied.${TERMINAL_COLOR_NC}
 
 # Add license header to the files
 FILES_TO_LICENSE=("$CTRL_HPP" "$CTRL_CPP" "$CTRL_VALIDATE_PARAMS_HPP" "$LOAD_TEST_CPP" "$TEST_CPP" "$TEST_PRECEEDING_CPP" "$TEST_HPP")
-if [[ "$package_configured" == "no" ]]; then
-  FILES_TO_LICENSE+=("$VC_H")
-fi
 TMP_FILE=".f_tmp"
 if [[ "$LICENSE_HEADER" != "" ]]; then
   touch $TMP_FILE
