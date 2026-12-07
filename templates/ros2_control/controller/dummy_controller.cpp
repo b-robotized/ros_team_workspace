@@ -79,6 +79,8 @@ controller_interface::CallbackReturn DummyClassName::on_init()
 controller_interface::CallbackReturn DummyClassName::on_configure(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
+  // on_configure runs again after on_cleanup and after a failed configure.
+  // Assign or clear every member that is built here, never only append to it.
   params_ = param_listener_->get_params();
 
   if (!params_.state_joints.empty())
@@ -222,6 +224,19 @@ controller_interface::CallbackReturn DummyClassName::on_deactivate(
   {
     command_interfaces_[i].set_value(std::numeric_limits<double>::quiet_NaN());
   }
+  return controller_interface::CallbackReturn::SUCCESS;
+}
+
+controller_interface::CallbackReturn DummyClassName::on_cleanup(
+  const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  // Release everything that on_configure creates.
+  ref_subscriber_.reset();
+  set_slow_control_mode_service_.reset();
+  state_publisher_.reset();
+  s_publisher_.reset();
+  state_joints_.clear();
+
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
