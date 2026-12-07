@@ -75,10 +75,10 @@ TEST_F(DummyClassNameTest, check_exported_intefaces)
   {
     const std::string ref_itf_name = std::string(controller_->get_node()->get_name()) + "/" +
                                      state_joint_names_[i] + "/" + interface_name_;
-    EXPECT_EQ(reference_interfaces[i].get_name(), ref_itf_name);
-    EXPECT_EQ(reference_interfaces[i].get_prefix_name(), controller_->get_node()->get_name());
+    EXPECT_EQ(reference_interfaces[i]->get_name(), ref_itf_name);
+    EXPECT_EQ(reference_interfaces[i]->get_prefix_name(), controller_->get_node()->get_name());
     EXPECT_EQ(
-      reference_interfaces[i].get_interface_name(), state_joint_names_[i] + "/" + interface_name_);
+      reference_interfaces[i]->get_interface_name(), state_joint_names_[i] + "/" + interface_name_);
   }
 }
 
