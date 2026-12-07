@@ -372,8 +372,8 @@ for DEP_PKG in "${TEST_DEP_PKGS[@]}"; do
   if `grep -q "<test_depend>${DEP_PKG}</test_depend>" package.xml`; then
     echo "'$DEP_PKG' is already listed in package.xml"
   else
-    append_to_string="<test_depend>ament_lint_common<\/test_depend>"
-    sed -i "s/$append_to_string/$append_to_string\\n  <test_depend>${DEP_PKG}<\/test_depend>/g" package.xml
+    # Insert before <export>: ament_lint_common is not always there (create-new-package removes it)
+    sed -i "/<export>/i\\  <test_depend>${DEP_PKG}<\/test_depend>" package.xml
   fi
 done
 
