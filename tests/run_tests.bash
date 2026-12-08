@@ -85,6 +85,32 @@ rosdepi
 cb
 
 echo "----------------------------------------------------------------"
+echo -e "${TERMINAL_COLOR_BLUE}Creating controller packages from the templates...${TERMINAL_COLOR_NC}"
+# 1: normal controller, 2: chainable controller
+for CONTROLLER_TYPE in 1 2; do
+  CONTROLLER_PKG="my_controller_${CONTROLLER_TYPE}"
+  rosds
+  echo -e "\n1\n1\nTest User\ntest@example.com\n1\nApache-2.0\n1\n\nno\n" | create-new-package "$CONTROLLER_PKG" "Controller package"
+  cd "$CONTROLLER_PKG"
+  # Input:
+  # 1         : Apache-2.0 license header
+  # Test User : Name on license
+  # no        : Package not configured yet
+  # 1 or 2    : Normal or chainable controller
+  # \n        : Confirmation
+  echo -e "1\nTest User\nno\n${CONTROLLER_TYPE}\n\n" | ros2_control_setup-controller-package my_controller
+done
+
+echo "----------------------------------------------------------------"
+echo -e "${TERMINAL_COLOR_BLUE}Building and testing controller packages...${TERMINAL_COLOR_NC}"
+rosd
+rosdepi
+colcon build --packages-select my_controller_1 my_controller_2
+colcon test --packages-select my_controller_1 my_controller_2
+colcon test-result --verbose --test-result-base build/my_controller_1
+colcon test-result --verbose --test-result-base build/my_controller_2
+
+echo "----------------------------------------------------------------"
 echo -e "${TERMINAL_COLOR_BLUE}Testing launch files...${TERMINAL_COLOR_NC}"
 # Refresh environment after build
 rtw ws test_ws
