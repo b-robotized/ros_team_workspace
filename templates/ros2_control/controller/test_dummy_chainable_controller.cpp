@@ -24,6 +24,8 @@
 #include <utility>
 #include <vector>
 
+#include "lifecycle_msgs/msg/state.hpp"
+
 using dummy_package_namespace::CMD_MY_ITFS;
 using dummy_package_namespace::control_mode_type;
 using dummy_package_namespace::STATE_MY_ITFS;
@@ -75,11 +77,32 @@ TEST_F(DummyClassNameTest, check_exported_intefaces)
   {
     const std::string ref_itf_name = std::string(controller_->get_node()->get_name()) + "/" +
                                      joint_names_[i] + "/" + interface_name_;
-    EXPECT_EQ(reference_interfaces[i].get_name(), ref_itf_name);
-    EXPECT_EQ(reference_interfaces[i].get_prefix_name(), controller_->get_node()->get_name());
+    EXPECT_EQ(reference_interfaces[i]->get_name(), ref_itf_name);
+    EXPECT_EQ(reference_interfaces[i]->get_prefix_name(), controller_->get_node()->get_name());
     EXPECT_EQ(
-      reference_interfaces[i].get_interface_name(), joint_names_[i] + "/" + interface_name_);
+      reference_interfaces[i]->get_interface_name(), joint_names_[i] + "/" + interface_name_);
   }
+}
+
+TEST_F(DummyClassNameTest, configure_cleanup_configure_same_interfaces)
+{
+  SetUpController();
+
+  // A second configure must give the same result as the first one.
+  // on_configure has to reset everything it builds, e.g., clear vectors before push_back.
+  ASSERT_EQ(controller_->configure().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_INACTIVE);
+  const auto command_interface_names = controller_->command_interface_configuration().names;
+  const auto state_interface_names = controller_->state_interface_configuration().names;
+  const auto reference_interfaces_size = controller_->export_reference_interfaces().size();
+
+  ASSERT_EQ(
+    controller_->get_node()->cleanup().id(),
+    lifecycle_msgs::msg::State::PRIMARY_STATE_UNCONFIGURED);
+  ASSERT_EQ(controller_->configure().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_INACTIVE);
+
+  EXPECT_EQ(controller_->command_interface_configuration().names, command_interface_names);
+  EXPECT_EQ(controller_->state_interface_configuration().names, state_interface_names);
+  EXPECT_EQ(controller_->export_reference_interfaces().size(), reference_interfaces_size);
 }
 
 TEST_F(DummyClassNameTest, activate_success)
