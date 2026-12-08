@@ -64,6 +64,9 @@ public:
   controller_interface::CallbackReturn on_configure(
     const rclcpp_lifecycle::State & previous_state) override;
 
+  controller_interface::CallbackReturn on_cleanup(
+    const rclcpp_lifecycle::State & previous_state) override;
+
   controller_interface::CallbackReturn on_activate(
     const rclcpp_lifecycle::State & previous_state) override;
 
@@ -97,6 +100,9 @@ protected:
   std::unique_ptr<ControllerStatePublisher> state_publisher_;
 
 private:
+  // Releases and clears everything that on_configure creates.
+  void reset_configured_data();
+
   // callback for topic interface
   void reference_callback(const std::shared_ptr<ControllerReferenceMsg> msg);
 };
