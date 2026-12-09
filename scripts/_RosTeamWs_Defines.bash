@@ -128,15 +128,23 @@ function RosTeamWS_setup_aliases {
   # TODO(denis): Add function for this that requests the Email/comment and filename
   alias create-ssh-key="ssh-keygen -t ed25519"
 
-  alias stop_kvm="sudo systemctl stop libvirtd && sudo modprobe -r kvm_intel kvm_amd kvm"
+  unalias start_kvm stop_kvm 2>/dev/null
+  function _RosTeamWs_kvm_module {
+    case "$(grep -m1 -o 'GenuineIntel\|AuthenticAMD' /proc/cpuinfo)" in
+      GenuineIntel) echo kvm_intel ;;
+      AuthenticAMD) echo kvm_amd ;;
+      *) echo "${FUNCNAME[1]}: unknown CPU vendor" >&2; return 1 ;;
+    esac
+  }
   function start_kvm {
     local module
-    case "$(grep -m1 -o 'GenuineIntel\|AuthenticAMD' /proc/cpuinfo)" in
-      GenuineIntel) module=kvm_intel ;;
-      AuthenticAMD) module=kvm_amd ;;
-      *) echo "start_kvm: unknown CPU vendor" >&2; return 1 ;;
-    esac
+    module=$(_RosTeamWs_kvm_module) || return 1
     sudo modprobe "$module" && sudo systemctl start libvirtd
+  }
+  function stop_kvm {
+    local module
+    module=$(_RosTeamWs_kvm_module) || return 1
+    sudo systemctl stop libvirtd && sudo modprobe -r "$module" kvm
   }
   alias start_vbox="sudo systemctl start vboxdrv.service"
   alias stop_vbox="sudo systemctl stop vboxdrv.service"
