@@ -128,7 +128,7 @@ function RosTeamWS_setup_aliases {
   # TODO(denis): Add function for this that requests the Email/comment and filename
   alias create-ssh-key="ssh-keygen -t ed25519"
 
-  unalias start_kvm stop_kvm 2>/dev/null
+  unalias start_kvm stop_kvm 2>/dev/null || true
   function _RosTeamWs_kvm_module {
     case "$(grep -m1 -o 'GenuineIntel\|AuthenticAMD' /proc/cpuinfo)" in
       GenuineIntel) echo kvm_intel ;;
